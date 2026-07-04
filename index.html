@@ -686,8 +686,8 @@ input ~ .checked-radio-bg {
 
 .movies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 24px;
   margin-bottom: 60px;
 }
 
@@ -702,7 +702,8 @@ input ~ .checked-radio-bg {
 
 .movie-card .card-head {
   position: relative;
-  height: 250px;
+  aspect-ratio: 2 / 3;
+  height: auto;
   border-radius: 15px;
   margin-bottom: 15px;
   overflow: hidden;
@@ -774,6 +775,10 @@ input ~ .checked-radio-bg {
   font-size: var(--fs-md);
   font-weight: var(--fw-5);
   margin-bottom: 5px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .movie-card:hover .card-title { color: var(--light-azure); }
@@ -782,9 +787,16 @@ input ~ .checked-radio-bg {
   display: flex;
   font-size: var(--fs-x-sm);
   font-weight: var(--fw-5);
+  flex-wrap: wrap;
 }
 
-.movie-card .genre { margin-right: 8px; }
+.movie-card .genre {
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
 
 
 /**
@@ -805,6 +817,100 @@ input ~ .checked-radio-bg {
 .load-more:hover { background: var(--light-azure); }
 
 
+/**
+ * movies layout (main grid + top-viewed sidebar)
+ */
+
+.movies-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.movies-main {
+  flex: 1;
+  min-width: 0; /* allow grid to shrink instead of overflowing the flex row */
+}
+
+/**
+ * top viewed sidebar
+ */
+
+.movies-sidebar {
+  flex: 0 0 300px;
+  width: 300px;
+  background: var(--oxford-blue);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.sidebar-heading {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-6);
+  margin-bottom: 20px;
+}
+
+.sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.sidebar-rank {
+  flex: 0 0 20px;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-7);
+  color: var(--oxford-blue-50);
+  text-align: center;
+}
+
+.sidebar-card:hover .sidebar-rank { color: var(--light-azure); }
+
+.sidebar-img {
+  flex: 0 0 46px;
+  width: 46px;
+  aspect-ratio: 2 / 3;
+  height: auto;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.sidebar-info { min-width: 0; }
+
+.sidebar-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-5);
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.sidebar-card:hover .sidebar-title { color: var(--light-azure); }
+
+.sidebar-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-x-sm);
+  color: var(--off-white);
+}
+
+.sidebar-meta ion-icon {
+  font-size: 13px;
+  color: var(--yellow);
+  --ionicon-stroke-width: 50px;
+}
+
+.sidebar-dot { opacity: 0.4; margin: 0 2px; }
 
 
 
@@ -1072,6 +1178,21 @@ ul .link-item:not(:last-child) { margin-bottom: 10px; }
 
 
   /**
+   * MOVIES SIDEBAR RESPONSIVE
+   * (narrower rail so it doesn't crowd the grid)
+   */
+
+  .movies-layout { gap: 30px; }
+
+  .movies-sidebar {
+    flex: 0 0 240px;
+    width: 240px;
+    padding: 20px;
+  }
+
+
+
+  /**
    * FOOTER SECTION RESPONSIVE
    */
 
@@ -1110,6 +1231,31 @@ ul .link-item:not(:last-child) { margin-bottom: 10px; }
    * HERO SECTION 
    */
   .k-hero-inner { padding: 0 60px; }
+
+
+
+  /**
+   * MOVIES SIDEBAR RESPONSIVE
+   * (drop below the grid on tablet, laid out as a row of small cards)
+   */
+
+  .movies-layout { flex-direction: column; gap: 40px; }
+
+  .movies-sidebar {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .sidebar-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .sidebar-card {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
 
 }
 
@@ -1153,10 +1299,31 @@ ul .link-item:not(:last-child) { margin-bottom: 10px; }
   
   .movies { margin-top: 40px; }
 
+  /**
+   * exactly 3 cards per row on mobile, fr tracks always
+   * divide the available width evenly so nothing overflows
+   * and there is no horizontal scroll
+   */
   .movies-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
   }
+
+  .movie-card .card-head { border-radius: 10px; margin-bottom: 8px; }
+  .movie-card .card-title { font-size: var(--fs-sm); margin-bottom: 3px; }
+  .movie-card .card-info { font-size: 10px; }
+  .movie-card .bookmark,
+  .movie-card .rating { padding: 4px; border-radius: 8px; top: 8px; }
+  .movie-card .bookmark { left: 8px; }
+  .movie-card .rating { right: 8px; }
+  .movie-card .rating span { font-size: 10px; margin-left: 3px; }
+  .movie-card ion-icon { font-size: 13px; }
+  .movie-card .play ion-icon { font-size: 34px; }
+
+  /**
+   * top viewed sidebar: fully hidden on mobile
+   */
+  .movies-sidebar { display: none; }
 
   /**
    * filter bar responsive
@@ -1216,10 +1383,26 @@ ul .link-item:not(:last-child) { margin-bottom: 10px; }
   .k-hero-meta { gap: 8px; font-size: 11px; }
   .k-hero-desc { font-size: 13px; margin-bottom: 20px; }
 
+  /**
+   * keep the fixed 3-column grid even on the smallest phones;
+   * fr tracks divide whatever width is available, so 3 cards
+   * always fit with no horizontal scroll
+   */
   .movies-grid {
-    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
   }
+
+  .movie-card .card-head { border-radius: 8px; margin-bottom: 6px; }
+  .movie-card .card-title { font-size: 11px; margin-bottom: 2px; }
+  .movie-card .card-info { font-size: 9px; }
+  .movie-card .bookmark,
+  .movie-card .rating { padding: 3px; border-radius: 6px; top: 6px; }
+  .movie-card .bookmark { left: 6px; }
+  .movie-card .rating { right: 6px; }
+  .movie-card .rating span { font-size: 9px; margin-left: 2px; }
+  .movie-card ion-icon { font-size: 11px; }
+  .movie-card .play ion-icon { font-size: 28px; }
 
   .category-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
@@ -1303,6 +1486,10 @@ ul .link-item:not(:last-child) { margin-bottom: 10px; }
         - #MOVIES SECTION
       -->
       <section class="movies">
+
+        <div class="movies-layout">
+
+        <div class="movies-main">
 
         <!--
           - filter bar
@@ -1973,6 +2160,107 @@ ul .link-item:not(:last-child) { margin-bottom: 10px; }
           - load more button
         -->
         <button class="load-more">LOAD MORE</button>
+
+        </div>
+
+        <!--
+          - top viewed sidebar (hidden on mobile)
+        -->
+        <aside class="movies-sidebar">
+
+          <h3 class="sidebar-heading">Top Viewed</h3>
+
+          <div class="sidebar-list">
+
+            <div class="sidebar-card">
+              <div class="sidebar-rank">1</div>
+              <img src="./assets/images/movies/dark-knight.jpg" alt="" class="sidebar-img">
+              <div class="sidebar-info">
+                <h4 class="sidebar-title">The Dark Knight</h4>
+                <div class="sidebar-meta">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>9.0</span>
+                  <span class="sidebar-dot">/</span>
+                  <span>2008</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-rank">2</div>
+              <img src="./assets/images/movies/LOTR.jpg" alt="" class="sidebar-img">
+              <div class="sidebar-info">
+                <h4 class="sidebar-title">Lord Of The Rings: ROTK</h4>
+                <div class="sidebar-meta">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>8.9</span>
+                  <span class="sidebar-dot">/</span>
+                  <span>2003</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-rank">3</div>
+              <img src="./assets/images/movies/saving-private-ryan.jpg" alt="" class="sidebar-img">
+              <div class="sidebar-info">
+                <h4 class="sidebar-title">Saving Private Ryan</h4>
+                <div class="sidebar-meta">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>8.6</span>
+                  <span class="sidebar-dot">/</span>
+                  <span>1998</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-rank">4</div>
+              <img src="./assets/images/movies/dune.jpg" alt="" class="sidebar-img">
+              <div class="sidebar-info">
+                <h4 class="sidebar-title">Dune</h4>
+                <div class="sidebar-meta">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>8.2</span>
+                  <span class="sidebar-dot">/</span>
+                  <span>2023</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-rank">5</div>
+              <img src="./assets/images/movies/1917.jpg" alt="" class="sidebar-img">
+              <div class="sidebar-info">
+                <h4 class="sidebar-title">1917</h4>
+                <div class="sidebar-meta">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>8.3</span>
+                  <span class="sidebar-dot">/</span>
+                  <span>2019</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-rank">6</div>
+              <img src="./assets/images/movies/casino-royale.jpg" alt="" class="sidebar-img">
+              <div class="sidebar-info">
+                <h4 class="sidebar-title">Casino Royale</h4>
+                <div class="sidebar-meta">
+                  <ion-icon name="star-outline"></ion-icon>
+                  <span>8.0</span>
+                  <span class="sidebar-dot">/</span>
+                  <span>2006</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </aside>
+
+        </div>
 
       </section>
 
